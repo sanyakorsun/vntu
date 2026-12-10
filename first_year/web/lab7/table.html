@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Динамічна таблиця</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      button {
+        padding: 10px 18px;
+        margin: 0 8px 8px 0;
+        border: 0;
+        border-radius: 4px;
+        background: #333;
+        color: #fff;
+        cursor: pointer;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Спорт</h1>
+      <nav>
+        <ul class="menu">
+          <li><a href="index.html">Головна</a></li>
+          <li><a href="football.html">Футбол</a></li>
+          <li><a href="tennis.html">Теніс</a></li>
+          <li><a href="f1.html">Формула-1</a></li>
+          <li><a href="survey.php">Опитування</a></li>
+          <li><a href="jokes.html">Жарти</a></li>
+          <li><a href="table.html" class="active">Таблиця</a></li>
+        </ul>
+      </nav>
+    </header>
+    <div class="container">
+      <main>
+        <h2>Динамічна таблиця</h2>
+        <button id="refresh">Оновити дані</button>
+        <button class="sort" data-key="name">Сортувати за іменем</button>
+        <button class="sort" data-key="affiliation">
+          Сортувати за фракцією
+        </button>
+        <p id="status"></p>
+        <div style="overflow-x: auto">
+          <table>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+      let rows = [];
+      let sortKey = null;
+
+      function render() {
+        if (sortKey) {
+          rows.sort((a, b) =>
+            String(a[sortKey] ?? "").localeCompare(String(b[sortKey] ?? "")),
+          );
+        }
+        const keys = rows.length ? Object.keys(rows[0]) : [];
+        $("thead")
+          .empty()
+          .append($("<tr>").append(keys.map((k) => $("<th>").text(k))));
+        $("tbody")
+          .empty()
+          .append(
+            rows.map((row) =>
+              $("<tr>").append(keys.map((k) => $("<td>").text(row[k]))),
+            ),
+          );
+      }
+
+      function loadData() {
+        $("#status").text("Завантаження…");
+        $.ajax({
+          url: "https://api.jolpi.ca/ergast/f1/current/driverstandings.json",
+          dataType: "json",
+          cache: false,
+        })
+          .done(function (data) {
+            const list = data.MRData.StandingsTable.StandingsLists[0];
+            rows = (list ? list.DriverStandings : []).map((d) => ({
+              name: d.Driver.givenName + " " + d.Driver.familyName,
+              affiliation: d.Constructors.map((c) => c.name).join(", "),
+              points: d.points,
+            }));
+            render();
+            $("#status").text(
+              "Записів: " +
+                rows.length +
+                ". Оновлено: " +
+                new Date().toLocaleTimeString("uk-UA"),
+            );
+          })
+          .fail(function () {
+            $("#status").text("Не вдалося отримати дані з сервера.");
+          });
+      }
+
+      $("#refresh").on("click", loadData);
+      $(".sort").on("click", function () {
+        sortKey = $(this).data("key");
+        render();
+      });
+      loadData();
+    </script>
+  </body>
+</html>

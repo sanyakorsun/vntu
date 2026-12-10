@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Спортивні жарти</title>
+<link rel="stylesheet" href="style.css">
+<style>
+button { padding: 10px 18px; margin: 0 8px 8px 0; border: 0; border-radius: 4px; background: #333; color: #fff; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+</style>
+</head>
+<body>
+<header>
+<h1>Спорт</h1>
+<nav><ul class="menu">
+<li><a href="index.html">Головна</a></li>
+<li><a href="football.html">Футбол</a></li>
+<li><a href="tennis.html">Теніс</a></li>
+<li><a href="f1.html">Формула-1</a></li>
+<li><a href="survey.php">Опитування</a></li>
+<li><a href="jokes.html" class="active">Жарти</a></li>
+<li><a href="table.html">Таблиця</a></li>
+</ul></nav>
+</header>
+<div class="container">
+<main>
+<h2>Спортивні жарти</h2>
+<p id="joke">Завантаження…</p>
+<button id="next">Інший жарт</button>
+</main>
+</div>
+<script>
+const out = document.getElementById('joke');
+
+function loadJoke() {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', 'jokes.txt', true);
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status !== 200) {
+            out.textContent = 'Не вдалося завантажити жарти.';
+            return;
+        }
+        const jokes = xhr.responseText.split(/\r?\n/).filter(line => line.trim() !== '');
+        out.textContent = jokes[Math.floor(Math.random() * jokes.length)];
+    };
+    xhr.send();
+}
+
+document.getElementById('next').addEventListener('click', loadJoke);
+loadJoke();
+</script>
+</body>
+</html>
